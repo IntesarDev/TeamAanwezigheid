@@ -21,12 +21,14 @@ namespace AanwezigheidBL.Managers
         #region Speler
 
         //VoegSpelerToe: Deze methode voegt een speler toe aan de database.
-        public void VoegSpelerToe(Speler speler)
+        public void VoegSpelerToe(Speler speler) // getest door Intesar
         {
             try
             {
-                if (!_aanwezigheidRepository.HeeftSpeler(speler))
-                    _aanwezigheidRepository.SchrijfSpeler(speler);
+                if (_aanwezigheidRepository.HeeftSpelerBijToevoeging(speler))
+                    throw new Exception(); 
+                
+                _aanwezigheidRepository.SchrijfSpeler(speler);
             }
             catch (Exception ex)
             {
@@ -34,10 +36,13 @@ namespace AanwezigheidBL.Managers
             }
         }
         //WijzigSpeler: Deze methode neemt een Speler-object vóór de wijziging en een nieuw Speler-object (na de wijziging) om de gegevens van de speler aan te passen, met uitzondering van het ID. En kan worden gebruikt op de overzicht-pagina in de UI.
-        public void WijzigSpeler(Speler oldSpeler, Speler newSpeler)
+        public void WijzigSpeler(Speler oldSpeler, Speler newSpeler) // getest door Gaith
         {
             try
             {
+                if (_aanwezigheidRepository.HeeftSpelerBijWijziging(newSpeler))
+                    throw new Exception();
+
                 _aanwezigheidRepository.SchrijfWijzigingSpeler(oldSpeler, newSpeler);
             }
             catch (Exception ex)
@@ -46,11 +51,14 @@ namespace AanwezigheidBL.Managers
             }
         }
         //VerwijderSpeler: Deze methode verwijdert de speler uit de database. Het kan worden gebruikt op beide pagina's in de UI.
-        public void VerwijderSpeler(Speler speler)
+        public void VerwijderSpeler(Speler speler) // getest door Gaith
         {
             try
             {
-                _aanwezigheidRepository.VerwijderSpelerVanDB(speler);
+                if (_aanwezigheidRepository.HeeftAanwezigheidOpSpeler(speler))
+                    _aanwezigheidRepository.VerwijderAanwezigheidVanDB(speler); // getest door Orlando
+
+                _aanwezigheidRepository.VerwijderSpelerVanDB(speler);               
             }
             catch (Exception ex)
             {
@@ -58,8 +66,8 @@ namespace AanwezigheidBL.Managers
 
             }
         }
-        //GeefSpelersVanTeem: Deze methode retourneert een lijst met spelers van een specifiek team.
-        public List<Speler> GeefSpelersVanTeem(int teamID)
+        //GeefSpelersVanTeam: Deze methode retourneert een lijst met spelers van een specifiek team.
+        public List<Speler> GeefSpelersVanTeam(int teamID) // getest door Gaith
         {
             try
             {
@@ -67,7 +75,7 @@ namespace AanwezigheidBL.Managers
             }
             catch (Exception ex)
             {
-                throw new ManagerException(nameof(GeefSpelersVanTeem), ex);
+                throw new ManagerException(nameof(GeefSpelersVanTeam), ex);
             }
         }
 
@@ -76,7 +84,7 @@ namespace AanwezigheidBL.Managers
         #region Training
 
         //VoegTrainingToe: Deze methode voegt een training toe aan de database nadat eerst wordt gecontroleerd of deze al bestaat. Als er al een training met dezelfde datum, thema en details bestaat, voorkomt deze methode dat deze aan de database wordt toegevoegd.
-        public void VoegTrainingToe(Training training)
+        public void VoegTrainingToe(Training training) // getest door Gaith
         {
             try
             {
@@ -91,7 +99,7 @@ namespace AanwezigheidBL.Managers
             }
         }
         //WijzigTraining: Deze methode neemt een Training-object vóór de wijziging en een bijgewerkt Training-object (na de wijziging) en vervangt het oude object door het nieuwe in de database.
-        public void WijzigTraining(Training oldTraining, Training newTraining)
+        public void WijzigTraining(Training oldTraining, Training newTraining) // getest door Intesar
         {
             try
             {
@@ -102,8 +110,35 @@ namespace AanwezigheidBL.Managers
                 throw new ManagerException(nameof(WijzigTraining), ex);
             }
         }
+
+        // WijzigAanwezigheid: Deze methode wijzigt de aan-/afwezigheid van een speler van een bepaalde training.
+        public void WijzigAanwezigheid(Aanwezigheid oldA, Aanwezigheid newA) // Getest door Orlando
+        {
+            try
+            {
+                _aanwezigheidRepository.SchrijfWijzigingAanwezigheid(oldA, newA);
+            }
+            catch (Exception ex)
+            {
+                throw new ManagerException(nameof(WijzigAanwezigheid), ex);
+            }
+        }
+
+        // GeefAanwezighedenVanTraining: Deze methode retourneert de aan-/afwezigheden van alle spelers van de gegeven training.
+        public List<Aanwezigheid> GeefAanwezighedenVanTraining(Training training) // Getest door Orlando
+        {
+            try
+            {
+                return _aanwezigheidRepository.LeesAanwezighedenVanTraining(training.TrainingID);
+            }
+            catch (Exception ex)
+            {
+                throw new ManagerException(nameof(GeefAanwezighedenVanTraining), ex);
+            }
+        }
+
         //GeefTrainingenVanTeam: Deze methode retourneert alle eerdere trainingen van een specifiek team en kan worden gebruikt op de details-pagina.
-        public List<Training> GeefTrainingenVanTeam(int teamID)
+        public List<Training> GeefTrainingenVanTeam(int teamID) // getest door Intesar
         {
             try
             {
@@ -115,7 +150,7 @@ namespace AanwezigheidBL.Managers
             }
         }
         //LeesTraining: Deze methode retourneert één specifieke training op basis van het ID.
-        public Training GeefTraining(int trainingId)
+        public Training GeefTraining(int trainingId) // getest door Gaith
         {
             try
             {
@@ -131,7 +166,7 @@ namespace AanwezigheidBL.Managers
 
         #region Aanwezigheid
         //VoegAanwezigheidToe: Deze methode voegt de aanwezigheid toe aan de database.
-        public void VoegAanwezigheidToe(Aanwezigheid aanwezigheid)
+        public void VoegAanwezigheidToe(Aanwezigheid aanwezigheid) // getest door Intesar
         {
             try
             {
@@ -144,7 +179,7 @@ namespace AanwezigheidBL.Managers
             }
         }
         //ExportAanwezigheidNaarTXT:Deze methode exporteert de aanwezigheidsgegevens van elke speler, gebaseerd op het team en de training, naar een tekstbestand
-        public void ExportAanwezigheidNaarTXT(Training training, Team team, string filePath)
+        public void ExportAanwezigheidNaarTXT(Training training, Team team, string filePath) // getest door Intesar
         {
             try
             {
@@ -155,8 +190,9 @@ namespace AanwezigheidBL.Managers
                 throw new ManagerException(nameof(ExportAanwezigheidNaarTXT), ex);
             }
         }
+
         //GeefPercentageAanwezigheid: Deze methode berekent het aanwezigheidspercentage van een speler bij de trainingendoor het aantal trainingen dat hij heeft bijgewoond te delen door het totale aantal trainingen dat hij had kunnen bijwonen. Deze methode kan worden gebruikt op de details-pagina in de UI.
-        public double GeefPercentageAanwezigheid(int spelerID)
+        public double GeefPercentageAanwezigheid(int spelerID) // getest door Gaith
         {
             try
             {
@@ -171,44 +207,44 @@ namespace AanwezigheidBL.Managers
 
         #endregion
 
-        /* VoegTrainingMetZijnAanwezigheidToe:Deze methode wordt gebruikt op de overzicht-pagina in de UI. Ze voegt één training en meerdere aanwezigheden toe (afhankelijk van het aantal spelers in het geselecteerde team) aan de database.
+        /* VoegTrainingMetAanwezigheidToe:Deze methode wordt gebruikt op de overzicht-pagina in de UI. Ze voegt één training en meerdere aanwezigheden toe (afhankelijk van het aantal spelers in het geselecteerde team) aan de database.
                                               Nadat de training is toegevoegd, wordt deze opgehaald uit de database om het ID te verkrijgen dat door de database wordt gegenereerd.
                                               Met deze training, inclusief het verkregen ID, kunnen we de aanwezigheid voor elke speler afzonderlijk toevoegen, gebaseerd op de informatie die beschikbaar is in de regels van de ListBox "Overzicht van spelers".
                                               Daarom leest deze methode de inhoud van deze ListBox en zet deze over naar de database.*/
-        public void VoegTrainingMetZijnAanwezigheidToe(Training training, List<(Speler speler, bool isAanwezig, bool heeftAfwezigheidGemeld, RedenVanAfwezigheid redenAfwezigheid, string letselType, DateTime letselDatum, string notities)> listOmAanwezighedenTeMaken)
+        public void VoegTrainingMetAanwezigheidToe(Training training, List<Aanwezigheid> listOmAanwezighedenTeMaken)
         {
             try
             {
                 VoegTrainingToe(training);
-                Training trainingMetID = _aanwezigheidRepository.LeesTrainingOmAanwezighedenTeMaken(training);
+                Training trainingMetID = _aanwezigheidRepository.LeesTrainingen().Last();
                 foreach (var lijn in listOmAanwezighedenTeMaken)
                 {
-                    string reden = "";
-                    switch (lijn.redenAfwezigheid)
-                    {
-                        case RedenVanAfwezigheid.Letsel: reden = "Letsel"; break;
-                        case RedenVanAfwezigheid.Ziekte: reden = "Ziekte"; break;
-                        case RedenVanAfwezigheid.Andere: reden = "Andere"; break;
-                    }
-                    Aanwezigheid aanwezigheid = new Aanwezigheid(lijn.speler, trainingMetID, lijn.isAanwezig, lijn.heeftAfwezigheidGemeld, reden);
+                    //string reden = "";
+                    //switch (lijn.RedenAfwezigheid)
+                    //{
+                    //    case "Letsel": reden = "Letsel"; break;
+                    //    case "Ziekte": reden = "Ziekte"; break;
+                    //    case "Andere": reden = "Andere"; break;
+                    //}
+                    Aanwezigheid aanwezigheid = new(lijn.Speler, trainingMetID, lijn.IsAanwezig, lijn.HeeftAfwezigheidGemeld, lijn.RedenAfwezigheid);
                     VoegAanwezigheidToe(aanwezigheid);
 
-
-                    if (lijn.redenAfwezigheid == RedenVanAfwezigheid.Letsel)
-                    {
-                        Letsel letsel = new Letsel(lijn.speler, lijn.letselType, lijn.letselDatum, lijn.notities);
-                        VoegLetselToe(letsel);
-                    }
+                    //if (lijn.redenAfwezigheid == RedenVanAfwezigheid.Letsel)
+                    //{
+                    //    Letsel letsel = new(lijn.speler, lijn.letselType, lijn.letselDatum, lijn.notities);
+                    //    VoegLetselToe(letsel);
+                    //}
                 }
             }
             catch (Exception ex)
             {
-                throw new ManagerException(nameof(VoegTrainingMetZijnAanwezigheidToe), ex);
+                throw new ManagerException(nameof(VoegTrainingMetAanwezigheidToe), ex);
             }
 
         }
+
         //GeefTeams: Deze methode controleert of dit team al in de database bestaat voordat we details eraan toevoegen.
-        public List<Team> GeefTeams()
+        public List<Team> GeefTeams() // getest door Intesar
         {
             try
             {
@@ -219,8 +255,33 @@ namespace AanwezigheidBL.Managers
                 throw new ManagerException(nameof(GeefTeams), ex);
             }
         }
+
+        public List<Team> GeefTeamsPerCoach(int coachId) // getest door Intesar
+        {
+            try
+            {
+                return _aanwezigheidRepository.LeesTeamsPerCoach(coachId);
+            }
+            catch (Exception ex)
+            {
+                throw new ManagerException(nameof(GeefTeamsPerCoach), ex);
+            }
+        }
+
+        public List<Coach> GeefCoaches() // getest door Intesar
+        {
+            try
+            {
+                return _aanwezigheidRepository.LeesCoaches();
+            }
+            catch (Exception ex)
+            {
+                throw new ManagerException(nameof(GeefCoaches), ex);
+            }
+        }
+
         //VoegLetselToe:Deze methode voegt een letsel toe aan een speler in de database.
-        public void VoegLetselToe(Letsel letsel)
+        public void VoegLetselToe(Letsel letsel) // getest door Gaith
         {
             try
             {
@@ -235,8 +296,7 @@ namespace AanwezigheidBL.Managers
             }
         }
 
-        #region Nog niet gebruiken methodes
-        public void VoegCoachToe(Coach coach)
+        public void VoegCoachToe(Coach coach) // getest door Intesar
         {
             try
             {
@@ -247,8 +307,8 @@ namespace AanwezigheidBL.Managers
             {
                 throw new ManagerException(nameof(VoegCoachToe), ex);
             }
-        }
-        public void VoegTeamToe(Team team)
+        } 
+        public void VoegTeamToe(Team team) // getest door Gaith
         {
             try
             {
@@ -261,13 +321,6 @@ namespace AanwezigheidBL.Managers
             {
                 throw new ManagerException(nameof(VoegTeamToe), ex);
             }
-        }
-        #endregion
-
-
-
-
-
-
+        }        
     }
 }
